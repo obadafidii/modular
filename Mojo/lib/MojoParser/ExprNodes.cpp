@@ -1038,6 +1038,8 @@ diagnoseUnknownDeclaration(StringRef spelling, ASTDecl &lookupScope,
              spelling == "originof") {
     diag << "; did you mean 'origin_of'?"
          << FixIt::replaceToken(loc, "origin_of");
+  } else if (spelling == "fn") {
+    diag << "; did you mean 'def'?" << FixIt::replaceToken(loc, "def");
   } else if (StringRef nearMiss =
                  findClosestInScopeSpelling(spelling, lookupScope);
              !nearMiss.empty()) {
