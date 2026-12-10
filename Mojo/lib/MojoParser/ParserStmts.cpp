@@ -118,7 +118,6 @@ static bool isStatementThatMightHaveDecorators(Token::Kind tokenKind) {
   case Token::kw___guard:
   case Token::kw___async:
   case Token::kw_def:
-  case Token::kw_fn:
   case Token::kw_struct:
   case Token::kw___enum:
   case Token::kw___union:
@@ -1087,7 +1086,6 @@ ParseResult StmtParser::parseStmt(bool onlySimpleStmt, bool &parsedCompound,
     return parseWithStmt(stmtIndent);
   case Token::kw___async:
   case Token::kw_def:
-  case Token::kw_fn:
     rejectSimpleStmt(); // Not a simple_stmt.
     return parseDefFnStmt(startCursor, stmtIndent);
   case Token::kw_struct:

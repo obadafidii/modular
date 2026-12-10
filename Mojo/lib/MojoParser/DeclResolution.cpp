@@ -2309,11 +2309,17 @@ LogicalResult DefASTDecl::resolveSignature(Lexer &lexer) {
   FnOp funcOp = getOp();
   ParserBase p(shared, lexer);
   auto decoratorExprs = p.parseDecorators(*this);
-  assert(p.getToken().isAny(Token::kw___async, Token::kw_def, Token::kw_fn) &&
+  // The statement parser accepts `fn name` as a definition so that the 'fn'
+  // spelling can be reported here.
+  auto isFnSpelling = [&] {
+    return p.getToken().is(Token::identifier) &&
+           p.getToken().getSpelling() == "fn";
+  };
+  assert((p.getToken().isAny(Token::kw___async, Token::kw_def) ||
+          isFnSpelling()) &&
          "not a function definition?");
   bool isAsync = p.consumeIf(Token::kw___async);
-  // FIXME(26.5): Remove support for 'fn'.
-  if (p.getToken().is(Token::kw_fn)) {
+  if (isFnSpelling()) {
     shared.emitError(p.getToken().getLoc(),
                      "'fn' has been removed; use 'def' instead")
         << FixIt::replaceToken(p.getToken().getLoc(), "def");
