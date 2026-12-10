@@ -98,6 +98,21 @@ void ParserBase::parseDocString(ASTDecl &decl) {
   }
 }
 
+/// Return true if the current token starts `fn name`, a function definition
+/// spelled with 'fn' instead of 'def'. Two names in a row never start any
+/// other statement, so this does not conflict with 'fn' used as a name.
+static bool isFnSpelledDefinition(Lexer &lexer) {
+  const Token &tok = lexer.getToken();
+  if (!tok.is(Token::identifier) || tok.getSpelling() != "fn")
+    return false;
+  LexerCursor cursor(lexer);
+  lexer.lexToken();
+  const Token &next = lexer.getToken();
+  bool result = next.isIdentifier() && !next.isStartOfLine();
+  cursor.restore(lexer);
+  return result;
+}
+
 //===----------------------------------------------------------------------===//
 // Decorator support logic
 //===----------------------------------------------------------------------===//
@@ -1156,6 +1171,12 @@ ParseResult StmtParser::parseStmt(bool onlySimpleStmt, bool &parsedCompound,
     return parseBreakOrContinueStmt(Token::kw_break, "break",
                                     LIT::BreakOp::getOperationName());
   default:
+    // Parse `fn name` as a function definition so that signature resolution
+    // can point the user at 'def'.
+    if (isFnSpelledDefinition(getLexer())) {
+      rejectSimpleStmt(); // Not a simple_stmt.
+      return parseDefFnStmt(startCursor, stmtIndent);
+    }
     break;
   }
 
