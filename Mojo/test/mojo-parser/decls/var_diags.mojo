@@ -86,3 +86,17 @@ def take_variadic(*elements: MemoryStruct): pass
 def test_var_let_type_variadic_func():
   # expected-error @below {{expected a type, not a value}}
   var a: take_variadic(42)
+
+# https://github.com/modular/modular/issues/7682
+def keyword_fn_as_var_name():
+  # expected-error @+2 {{expected name for 'var' declaration}}
+  # expected-note @+1 {{escape keyword 'fn' with backticks to use it as an identifier}}
+  var fn = 42
+
+def keyword_def_as_var_name():
+  # expected-error @+2 {{expected name for 'var' declaration}}
+  # expected-note @+1 {{escape keyword 'def' with backticks to use it as an identifier}}
+  var def = 42
+
+def escaped_keyword_as_var_name():
+  var `fn` = 42

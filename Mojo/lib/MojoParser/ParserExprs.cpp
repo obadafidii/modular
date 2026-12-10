@@ -167,6 +167,13 @@ ExprParser::parseStarredExprListAsTuple(ExprNode *&result,
     auto kind =
         getToken().is(Token::kw_var) ? ExprNode::kVarPat : ExprNode::kRefPat;
     SMLoc opLoc = consumeToken().getLoc();
+    // A keyword other than '_' or a nested pattern can't be bound by 'var'.
+    // Report it like a 'var' field name instead of parsing an expression.
+    if (kind == ExprNode::kVarPat && getToken().isKeyword() &&
+        !getToken().isAny(Token::kw__, Token::kw_var, Token::kw_ref)) {
+      (void)parseIdentifier("expected name for 'var' declaration");
+      return failure();
+    }
     ExprNode *inner = nullptr;
     if (parseStarredExprListAsTuple(inner, terminators, /*allowAssign=*/false))
       return failure();
